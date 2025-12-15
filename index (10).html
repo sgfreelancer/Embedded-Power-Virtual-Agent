@@ -1,0 +1,50 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Copilot-style assistant (Web Chat)</title>
+  <style>
+    body, html { height:100%; margin:0; font-family:Segoe UI, Arial; }
+    #webchat { height: 100vh; }
+  </style>
+</head>
+<body>
+  <div id="webchat" role="main"></div>
+
+  <!-- Bot Framework Web Chat CDN -->
+  <script src="https://cdn.botframework.com/botframework-webchat/latest/webchat.js"></script>
+  <script>
+    async function init() {
+      // Request a token from our backend (do NOT use the Direct Line secret client-side)
+      const res = await fetch('/directline/token');
+      if (!res.ok) {
+        document.getElementById('webchat').innerText = 'Failed to get token';
+        return;
+      }
+      const { token } = await res.json();
+
+      // Render Web Chat
+      const store = window.WebChat.createStore({}, ({ dispatch }) => next => action => {
+        // you can intercept actions here (optional)
+        return next(action);
+      });
+
+      window.WebChat.renderWebChat({
+        directLine: window.WebChat.createDirectLine({ token }),
+        userID: 'user-' + Math.random().toString(36).substring(7),
+        username: 'Visitor',
+        locale: 'en-US',
+        store
+      }, document.getElementById('webchat'));
+
+      // give focus to the input
+      document.querySelector('#webchat .webchat__send-box__input')?.focus();
+    }
+
+    init().catch(err => {
+      console.error(err);
+      document.getElementById('webchat').innerText = 'Error initializing chat.';
+    });
+  </script>
+</body>
+</html>
